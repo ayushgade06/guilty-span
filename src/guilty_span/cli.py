@@ -335,6 +335,7 @@ def build(numbers: list[int]) -> dict:
         cases.append(
             {
                 **{k: case[k] for k in ("id", "title", "question", "answer_given", "answer_correct", "trace_id", "model", "spans")},
+                "setting": case.get("setting", inspector.SETTING),
                 "answer": {
                     "guilty": answer["guilty"],
                     "proof": proof,

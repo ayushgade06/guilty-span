@@ -9,8 +9,6 @@ import subprocess
 import time
 from pathlib import Path
 
-ORG = os.environ.get("SENTRY_ORG", "guilty-span")
-PROJECT = os.environ.get("SENTRY_PROJECT", "guilty-span")
 KINDS = {
     "gen_ai.invoke_agent": "agent",
     "gen_ai.chat": "model",
@@ -53,13 +51,14 @@ def get(path: str, **params) -> dict:
 def fetch_trace(trace_id: str, expected_spans: int = 1, wait: float = 120) -> list[dict]:
     """Every span of a trace. Ingestion lags, so ask until all the expected spans have arrived."""
     deadline = time.monotonic() + wait
+    org, project = (os.environ.get(name) or "guilty-span" for name in ("SENTRY_ORG", "SENTRY_PROJECT"))
     while True:
         rows = get(
-            f"organizations/{ORG}/events/",
+            f"organizations/{org}/events/",
             dataset="spans",
             statsPeriod="30d",
             per_page="100",
-            query=f"trace:{trace_id}",
+            query=f"trace:{trace_id} project:{project}",
             sort="precise.start_ts",
             field=FIELDS,
         )["data"]

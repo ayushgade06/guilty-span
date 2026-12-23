@@ -155,6 +155,7 @@ function openCase(id, focus = true) {
   history.replaceState(null, "", `#case-${current.id}`);
   $("light").classList.remove("on");
   $("case-title").textContent = `Case ${current.id}: ${current.title}`;
+  $("setting").textContent = current.setting;
   $("brief").replaceChildren(...[
     ["The agent was asked", current.question],
     ["It answered", current.answer_given],

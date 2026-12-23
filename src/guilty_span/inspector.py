@@ -75,8 +75,12 @@ def make_tools(case: dict, version: str) -> dict[str, Tool]:
 PROMPTS = {"1": PROMPT_V1}
 
 
+SETTING = "FestDesk is an agent that helps a student committee in Pune, India, plan a fest for January 2027."
+
+
 def brief(case: dict) -> str:
     return (
+        f"{case.get('setting', SETTING)}\n"
         f"Question the agent was asked: {case['question']}\n"
         f"Answer it gave: {case['answer_given']}\n"
         f"Correct answer: {case['answer_correct']}"

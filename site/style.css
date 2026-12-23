@@ -52,8 +52,9 @@ h2:focus, h3:focus { outline: none; }
 
 /* --- brief --- */
 .brief { padding: 22px var(--edge) 0; }
-.brief h2 { font-size: 1.25rem; color: var(--ink-soft); }
-.brief dl { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, .8fr); gap: 8px 36px; margin-top: 6px; }
+.brief h2 { font-size: 1.5rem; }
+#setting { color: var(--ink-soft); }
+.brief dl { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, .8fr); gap: 8px 36px; margin-top: 12px; }
 .brief dt { color: var(--ink-soft); font-size: .9375rem; }
 .brief dd { font: 600 1.5rem/1.15 var(--sign); text-wrap: pretty; }
 .brief dd.long { font-size: 1.25rem; line-height: 1.2; }

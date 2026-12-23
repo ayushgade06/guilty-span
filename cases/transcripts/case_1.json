@@ -1,0 +1,79 @@
+{
+ "trace_id": "2fd7acdf51124b499f7a667459c4d8f3",
+ "question": "keynote",
+ "faults": [
+  "whole_hours"
+ ],
+ "seed": 4,
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FestDesk, the assistant of the student committee running Nilgai Tech Fest 2027 in Pune, India.\nEvery fact in your answer must come from a tool result. Never fill a gap with a guess.\nWork one step at a time:\n1. Call find_document, then read_document, to get the committee's own rules, budgets, times or places.\n2. Use the other tools for anything the document does not settle. Convert times and compare amounts with the tools, not in your head.\n3. If a tool returns an error, correct the call or try it once more.\nThen reply in one or two short sentences with the direct answer first."
+  },
+  {
+   "role": "user",
+   "content": "At what time, in London, does our London speaker need to join the keynote?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "8eq44V0jWsitMQAn6fTpeLkBgxTuLtGX",
+     "type": "function",
+     "function": {
+      "name": "find_document",
+      "arguments": "{\"query\":\"keynote speaker schedule\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "8eq44V0jWsitMQAn6fTpeLkBgxTuLtGX",
+   "content": "{\"best_match\": \"keynote-2027\", \"title\": \"Keynote session 2027\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "TRfMfWrXUrN7biMGiWgoZpuiML3LB2dd",
+     "type": "function",
+     "function": {
+      "name": "read_document",
+      "arguments": "{\"id\":\"keynote-2027\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "TRfMfWrXUrN7biMGiWgoZpuiML3LB2dd",
+   "content": "Keynote session, Friday 22 January 2027. Starts at 18:00 in Pune, in the Main Auditorium. Three speakers join by video: Dr Helen Ashworth from London, Wei Ling Tan from Singapore and Marcus Bell from New York. Each speaker must be online when the session starts."
+  },
+  {
+   "role": "assistant",
+   "content": "The keynote session starts at 18:00 in Pune. Converting this to London time:  \n\n",
+   "tool_calls": [
+    {
+     "id": "3MVhQnI991NE1Bcgx0isnuvKuC2fQeA4",
+     "type": "function",
+     "function": {
+      "name": "convert_time",
+      "arguments": "{\"time\":\"18:00\",\"from_city\":\"Pune\",\"to_city\":\"London\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "3MVhQnI991NE1Bcgx0isnuvKuC2fQeA4",
+   "content": "13:00"
+  },
+  {
+   "role": "assistant",
+   "content": "The London speaker needs to join at 13:00 in London."
+  }
+ ]
+}
