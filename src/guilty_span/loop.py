@@ -133,6 +133,7 @@ def run_agent(
     max_calls: int = 12,
     stop_tool: str | None = None,
     insist: str | None = None,
+    enforce: bool = False,
     before: Callable[[Run], None] | None = None,
     grade: Callable[[Run], dict] | None = None,
 ) -> Run:
@@ -141,6 +142,8 @@ def run_agent(
     The list may start anywhere, including after an assistant turn whose tools have not run.
     That is all replay needs: keep a prefix, swap one message, continue.
     With `insist`, a reply in plain text does not end the run: that message is sent back instead.
+    With `enforce` too, the next reply may only be arguments for `stop_tool`. A JSON schema does this, because
+    Ollama 0.30.6 ignores `tool_choice`.
     """
     model = os.environ["LLM_MODEL"]
     run = Run(agent, model, seed, messages, conversation_id=conversation_id)
@@ -165,7 +168,7 @@ def run_agent(
             try:
                 if before:
                     before(run)
-                _loop(run, llm, tools, schemas, max_calls, stop_tool, insist)
+                _loop(run, llm, tools, schemas, max_calls, stop_tool, insist, enforce)
             except openai.RateLimitError as limited:
                 run.outcome, run.error = "rate_limited", str(limited)
             except openai.OpenAIError as failed:  # no invented fallback: the run fails
@@ -183,9 +186,12 @@ def run_agent(
     return run
 
 
-def _loop(run: Run, llm: openai.OpenAI, tools: dict[str, Tool], schemas: list, max_calls: int, stop_tool, insist) -> None:
+def _loop(
+    run: Run, llm: openai.OpenAI, tools: dict[str, Tool], schemas: list, max_calls: int, stop_tool, insist, enforce
+) -> None:
     messages = run.messages
     while True:
+        offer: dict = {"tools": schemas}
         for call in _pending(messages):
             name, arguments = call["function"]["name"], call["function"]["arguments"]
             tool = tools.get(name) or Tool(_unknown(name, tools), "unknown tool", {})
@@ -201,12 +207,15 @@ def _loop(run: Run, llm: openai.OpenAI, tools: dict[str, Tool], schemas: list, m
             if not insist:
                 return
             messages.append({"role": "user", "content": insist})
+            if enforce:
+                schema = tools[stop_tool].schema(stop_tool)["function"]["parameters"]
+                offer = {"response_format": {"type": "json_schema", "json_schema": {"name": stop_tool, "schema": schema}}}
         if run.model_calls >= max_calls:
             run.outcome = "step_limit"
             return
         # The OpenAI integration creates the chat span; adding one here would double-count tokens.
         reply = llm.chat.completions.create(
-            model=run.model, messages=messages, tools=schemas, seed=run.seed + run.model_calls, **SAMPLING
+            model=run.model, messages=messages, seed=run.seed + run.model_calls, **offer, **SAMPLING
         )
         run.model_calls += 1
         if reply.usage:
@@ -219,6 +228,9 @@ def _loop(run: Run, llm: openai.OpenAI, tools: dict[str, Tool], schemas: list, m
                 {"id": c.id, "type": "function", "function": {"name": c.function.name, "arguments": c.function.arguments}}
                 for c in message.tool_calls
             ]
+        if "response_format" in offer:  # the reply is the call's arguments, so make the call
+            call = {"name": stop_tool, "arguments": turn["content"]}
+            turn = {"role": "assistant", "content": "", "tool_calls": [{"id": f"enforced_{run.model_calls}", "type": "function", "function": call}]}
         messages.append(turn)
 
 

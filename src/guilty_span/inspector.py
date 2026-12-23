@@ -22,7 +22,10 @@ PROMPT_V2 = (
 Read the spans in order from S1, tools as well as model calls, before you decide.
 The guilty span is the earliest one that did something wrong with what it was given. Later spans often only repeat the mistake."""
 )
+# Version 2 sends INSIST back when the model ends in plain text. It did not work: the model wrote the call as text again.
+# Version 3 is version 2 with that reply limited to a verdict by a JSON schema (`enforce` in loop.py).
 INSIST = "Nobody has been accused yet. Text is not a verdict. Call the accuse tool."
+VERDICT = "Give your verdict now: one short reason, and the id of the guilty span."
 
 
 def label_spans(case: dict) -> dict[str, dict]:
@@ -72,6 +75,7 @@ def make_tools(case: dict, version: str) -> dict[str, Tool]:
         return {"accused": span_id.strip().upper() if span_id.strip().lower() != "missing" else "missing", "reason": reason}
 
     span_id = {"span_id": {"type": "string", "description": "An id from list_spans"}}
+    allowed = {"enum": [*labels, "missing"]} if version == "3" else {}
     return {
         "list_spans": Tool(list_spans, "List every span in the trace, in start order.", {}),
         "read_span": Tool(read_span, "Read a span's full input and output.", span_id),
@@ -79,14 +83,14 @@ def make_tools(case: dict, version: str) -> dict[str, Tool]:
             accuse,
             "Name the span that caused the wrong answer. This ends the investigation.",
             {
-                "span_id": {"type": "string", "description": 'An id from list_spans, or "missing"'},
+                "span_id": {"type": "string", "description": 'An id from list_spans, or "missing"', **allowed},
                 "reason": {"type": "string", "description": "One sentence"},
             },
         ),
     }
 
 
-PROMPTS = {"1": PROMPT_V1, "2": PROMPT_V2}
+PROMPTS = {"1": PROMPT_V1, "2": PROMPT_V2, "3": PROMPT_V2}
 
 
 SETTING = "FestDesk is an agent that helps a student committee in Pune, India, plan a fest for January 2027."
@@ -110,7 +114,8 @@ def inspect(case: dict, version: str, *, seed: int, grade, messages: list[dict] 
         conversation_id=f"insp_{version}_{os.urandom(6).hex()}",
         max_calls=12,
         stop_tool="accuse",
-        insist=None if version == "1" else INSIST,
+        insist={"1": None, "2": INSIST, "3": VERDICT}[version],
+        enforce=version == "3",
         grade=grade,
     )
 

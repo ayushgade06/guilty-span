@@ -94,6 +94,15 @@ def test_insisting_still_stops_at_the_limit(stub):
     assert run.outcome == "step_limit" and run.model_calls == 3
 
 
+def test_an_enforced_reply_becomes_a_real_tool_call(stub):
+    sent = stub(reply("It was S7"), reply("not json"), reply("It was S7"), reply('{"x": 1}'))
+    run = go(stop_tool="double", insist="Give it.", enforce=True)
+    # Bad arguments are refused like any others, and the run goes on. Good ones reach the tool and end it.
+    assert "error" in run.messages[-5]["content"]
+    assert run.messages[-1]["role"] == "tool" and run.outcome == "ok" and run.model_calls == 4
+    assert sent
+
+
 def test_failed_call_fails_the_run(stub):
     stub(openai.APIConnectionError(request=httpx.Request("POST", "http://x")))
     run = go()
