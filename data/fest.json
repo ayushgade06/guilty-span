@@ -1,0 +1,85 @@
+{
+  "fest": "Nilgai Tech Fest 2027",
+  "documents": [
+    {
+      "id": "keynote-2027",
+      "title": "Keynote session 2027",
+      "keywords": ["keynote", "speaker", "speakers", "london", "singapore", "new york", "join", "session", "talk", "video"],
+      "text": "Keynote session, Friday 22 January 2027. Starts at 18:00 in Pune, in the Main Auditorium. Three speakers join by video: Dr Helen Ashworth from London, Wei Ling Tan from Singapore and Marcus Bell from New York. Each speaker must be online when the session starts."
+    },
+    {
+      "id": "auditorium-2027",
+      "title": "Main Auditorium rules, 2027 edition",
+      "keywords": ["auditorium", "capacity", "seats", "seating", "people", "book", "booking", "hall", "room", "rules"],
+      "text": "Main Auditorium rules for the 2027 fest. After the balcony was closed for repairs in August 2026, the fire office allows at most 320 people. Bookings above 320 are refused. Book through the estate office at least five days ahead."
+    },
+    {
+      "id": "auditorium-2026",
+      "title": "Main Auditorium rules, 2026 edition",
+      "keywords": ["auditorium", "capacity", "seats", "seating", "people", "hall", "room", "rules"],
+      "text": "Main Auditorium rules for the 2026 fest. With the balcony open, the hall holds 450 people. Bookings above 450 are refused. Book through the estate office at least five days ahead."
+    },
+    {
+      "id": "budget-2027",
+      "title": "Approved budgets 2027",
+      "keywords": ["budget", "budgets", "approved", "money", "stage", "lights", "sound", "printing", "limit", "cost"],
+      "text": "Approved budgets for the 2027 fest, tax included. Stage: ₹2,50,000. Sound: ₹1,20,000. Lights: ₹95,000. Printing: ₹40,000. A quote is acceptable when it is at or below the budget."
+    },
+    {
+      "id": "gate-duty-2027",
+      "title": "Gate duty notes 2027",
+      "keywords": ["gate", "duty", "volunteer", "volunteers", "report", "reporting", "shift", "evening", "morning", "entry"],
+      "text": "Gate duty notes for the 2027 fest. Shift 1 is the morning, 08:00 to 14:00. Shift 2 is the evening, 14:00 to 21:00. Main Gate volunteers report to the security cabin beside the bicycle stand, 20 minutes early. Bring a college ID card."
+    },
+    {
+      "id": "food-2027",
+      "title": "Food stalls 2027",
+      "keywords": ["food", "stall", "stalls", "canteen", "lunch", "dinner"],
+      "text": "Eleven food stalls open from 11:00 to 21:30 on the football ground. Stalls may not use gas cylinders inside the quadrangle."
+    },
+    {
+      "id": "parking-2027",
+      "title": "Parking plan 2027",
+      "keywords": ["parking", "car", "cars", "bus", "vehicle", "vehicles"],
+      "text": "Visitors park on the hockey ground. Two bays beside the auditorium are kept free for the stage vendor on Thursday night."
+    },
+    {
+      "id": "certificates-2027",
+      "title": "Certificates and prizes 2027",
+      "keywords": ["certificate", "certificates", "prize", "prizes", "winners"],
+      "text": "Certificates are printed on Saturday evening. Prize money is paid by bank transfer within thirty days."
+    }
+  ],
+  "vendors": {
+    "Mandap Works": {"item": "stage", "quote": "₹2,38,500", "valid_until": "2027-01-10"},
+    "Naad Audio": {"item": "sound", "quote": "₹1,32,000", "valid_until": "2027-01-08"},
+    "Deepak Lights": {"item": "lights", "quote": "₹91,750", "valid_until": "2027-01-12"},
+    "Chhapakhana Press": {"item": "printing", "quote": "₹38,900", "valid_until": "2027-01-15"}
+  },
+  "rooms": {
+    "Main Auditorium": {"free": true, "projector": true},
+    "Seminar Hall A": {"free": false, "projector": true},
+    "Seminar Hall B": {"free": true, "projector": true},
+    "Robotics Lab": {"free": true, "projector": false},
+    "Drawing Studio": {"free": false, "projector": false}
+  },
+  "volunteers": [
+    {"name": "Aarav Kulkarni", "gate": "Main Gate", "shift": 1},
+    {"name": "Meher Irani", "gate": "Main Gate", "shift": 1},
+    {"name": "Tanvi Joshi", "gate": "Main Gate", "shift": 1},
+    {"name": "Kabir Shaikh", "gate": "Main Gate", "shift": 2},
+    {"name": "Ishita Nair", "gate": "Main Gate", "shift": 2},
+    {"name": "Rohan Deshmukh", "gate": "Main Gate", "shift": 2},
+    {"name": "Sana Fernandes", "gate": "Back Gate", "shift": 1},
+    {"name": "Vikram Rao", "gate": "Back Gate", "shift": 1},
+    {"name": "Neha Patil", "gate": "Back Gate", "shift": 2},
+    {"name": "Arjun Menon", "gate": "Back Gate", "shift": 2},
+    {"name": "Zoya Khan", "gate": "Hostel Gate", "shift": 1},
+    {"name": "Dev Bhosale", "gate": "Hostel Gate", "shift": 2}
+  ],
+  "speakers": [
+    {"name": "Dr Helen Ashworth", "city": "London"},
+    {"name": "Wei Ling Tan", "city": "Singapore"},
+    {"name": "Marcus Bell", "city": "New York"}
+  ]
+}

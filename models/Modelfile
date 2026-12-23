@@ -1,0 +1,4 @@
+# The stock tag runs with a 4,096-token window and truncates silently.
+# ollama create qwen3-4b-instruct-8k -f models/Modelfile
+FROM qwen3:4b-instruct-2507-q4_K_M
+PARAMETER num_ctx 8192

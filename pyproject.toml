@@ -1,0 +1,21 @@
+[project]
+name = "guilty-span"
+version = "0.1.0"
+description = "Every span is green. One of them did it."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "openai==3.76.1",
+    "sentry-sdk==3.1.0", # pinned: Case 5 depends on sentry-python#7847
+]
+
+[project.scripts]
+guilty-span = "guilty_span.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
