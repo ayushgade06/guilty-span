@@ -11,20 +11,23 @@ from pathlib import Path
 
 ORG = os.environ.get("SENTRY_ORG", "guilty-span")
 PROJECT = os.environ.get("SENTRY_PROJECT", "guilty-span")
-FIELDS = ["id", "parent_span", "span.op", "span.name", "span.status", "span.duration", "precise.start_ts"]
 KINDS = {
     "gen_ai.invoke_agent": "agent",
     "gen_ai.chat": "model",
     "gen_ai.execute_tool": "tool",
     "http.client": "http",
 }
-# Everything else Sentry stores about a span stays in Sentry.
-ALLOWED = {
+TEXTS = {
     "agent": ("gen_ai.input.messages", "gen_ai.output.messages"),
     "model": ("gen_ai.input.messages", "gen_ai.output.messages"),
     "tool": ("gen_ai.tool.call.arguments", "gen_ai.tool.call.result"),
-    "http": (),
 }
+# The only attributes ever requested. Everything else Sentry stores about a span stays in Sentry.
+FIELDS = [
+    *("id", "parent_span", "span.op", "span.name", "span.status", "span.duration", "precise.start_ts"),
+    *("gen_ai.usage.input_tokens", "gen_ai.usage.output_tokens"),
+    *sorted({name for names in TEXTS.values() for name in names}),
+]
 
 
 class ExportError(Exception):
@@ -47,46 +50,27 @@ def get(path: str, **params) -> dict:
     return reply["body"]
 
 
-def list_spans(trace_id: str) -> tuple[list[dict], str]:
-    body = get(
-        f"organizations/{ORG}/events/",
-        dataset="spans",
-        statsPeriod="30d",
-        per_page="100",
-        query=f"trace:{trace_id}",
-        sort="precise.start_ts",
-        field=FIELDS,
-    )
-    return body["data"], body["meta"].get("routingHint", "")
-
-
-def read_attributes(trace_id: str, span_id: str, hint: str) -> dict:
-    body = get(
-        f"projects/{ORG}/{PROJECT}/trace-items/{span_id}/",
-        trace_id=trace_id,
-        item_type="spans",
-        **({"routing_hint": hint} if hint else {}),
-    )
-    return {a["name"]: a["value"] for a in body["attributes"]}
-
-
 def fetch_trace(trace_id: str, expected_spans: int = 1, wait: float = 120) -> list[dict]:
-    """Every span with its full attributes. Ingestion lags, so wait until the count holds still."""
+    """Every span of a trace. Ingestion lags, so ask until all the expected spans have arrived."""
     deadline = time.monotonic() + wait
-    previous = -1
     while True:
-        rows, hint = list_spans(trace_id)
-        if len(rows) >= expected_spans and len(rows) == previous:
+        rows = get(
+            f"organizations/{ORG}/events/",
+            dataset="spans",
+            statsPeriod="30d",
+            per_page="100",
+            query=f"trace:{trace_id}",
+            sort="precise.start_ts",
+            field=FIELDS,
+        )["data"]
+        if len(rows) >= expected_spans:
             break
         if time.monotonic() > deadline:
             raise ExportError(f"trace {trace_id}: {len(rows)} spans after {wait:.0f}s, expected {expected_spans}")
-        previous = len(rows)
         time.sleep(5)
-    from concurrent.futures import ThreadPoolExecutor
-
-    with ThreadPoolExecutor(4) as pool:
-        attributes = list(pool.map(lambda row: read_attributes(trace_id, row["id"], hint), rows))
-    return [{**row, "attributes": attrs} for row, attrs in zip(rows, attributes)]
+    if len(rows) > expected_spans > 1:
+        raise ExportError(f"trace {trace_id}: {len(rows)} spans, expected {expected_spans}")
+    return rows
 
 
 def _tidy(value) -> str:
@@ -106,6 +90,14 @@ def _tidy(value) -> str:
     return json.dumps(strip(data), ensure_ascii=False)
 
 
+def _is_json(text: str) -> bool:
+    try:
+        json.loads(text)
+        return True
+    except json.JSONDecodeError:
+        return False
+
+
 def to_spans(rows: list[dict]) -> list[dict]:
     unknown = {r["span.op"] for r in rows} - set(KINDS)
     if unknown:
@@ -113,9 +105,11 @@ def to_spans(rows: list[dict]) -> list[dict]:
     start = min(r["precise.start_ts"] for r in rows)
     spans = []
     for row in sorted(rows, key=lambda r: r["precise.start_ts"]):
-        kind, attrs = KINDS[row["span.op"]], row["attributes"]
-        texts = [_tidy(attrs.get(name)) for name in ALLOWED[kind]] or [row["span.name"], ""]
-        tokens = [attrs.get(f"gen_ai.usage.{side}_tokens") if kind == "model" else None for side in ("input", "output")]
+        kind = KINDS[row["span.op"]]
+        texts = [_tidy(row.get(name)) for name in TEXTS.get(kind, ())] or [row["span.name"], ""]
+        if kind == "model" and not all(t.startswith(("[", "{")) and _is_json(t) for t in texts):
+            raise ExportError(f"span {row['id']}: its messages are cut off or missing")
+        tokens = [row.get(f"gen_ai.usage.{side}_tokens") if kind == "model" else None for side in ("input", "output")]
         spans.append(
             {
                 "id": row["id"],
@@ -138,7 +132,7 @@ LEAKS = {
     "email address": r"[\w.+-]+@[\w-]+\.[\w.]+",
     "Sentry DSN": r"https?://[0-9a-f]{16,}@",
     "token": r"\b(?:sk-|gsk_|sntry[su]_|gh[opsu]_|Bearer\s)[\w-]{6,}",
-    "Windows path": r"[A-Za-z]:\\\\?[\w ]",
+    "Windows path": r"(?<![A-Za-z])[A-Za-z]:\\\\?[\w ]",
     "home path": r"/(?:Users|home)/\w",
 }
 
@@ -163,9 +157,10 @@ def validate_case(case: dict) -> None:
         problems.append("a root span that is not the agent")
     if sum(s["parent_id"] is None for s in case["spans"]) != 1:
         problems.append("needs exactly one root")
-    # An HTTP span may point at a parent that was never recorded. That is Case 5's evidence.
-    orphans = [s["id"] for s in case["spans"] if s["parent_id"] and s["parent_id"] not in ids]
-    if any(s["kind"] != "http" for s in case["spans"] if s["id"] in orphans):
+    # A model call that was never recorded leaves its request behind, and because it never closed,
+    # later spans name it as their parent too. That is Case 5's evidence. Any other gap is a fault.
+    lost = {s["parent_id"] for s in case["spans"] if s["kind"] == "http"} - set(ids)
+    if len(lost) > 1 or [s for s in case["spans"] if s["parent_id"] and s["parent_id"] not in {*ids, *lost}]:
         problems.append("a parent that does not exist")
     suspects = [s for s in case["spans"] if s["kind"] != "http"]
     if not 5 <= len(suspects) <= 9:

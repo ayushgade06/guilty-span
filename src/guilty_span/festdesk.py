@@ -274,7 +274,7 @@ QUESTIONS = {
         (r"^\W*yes\b|\bfits?\b|\bis within\b", r"\b4,?500\b"),
     ),
     "auditorium": Question(
-        "Do our auditorium rules let us book the Main Auditorium for 400 people?",
+        "We expect 400 people. Is that within the Main Auditorium's limit?",
         "No, the 2027 limit is 320 people",
         (r"\b320\b", r"\bno\b|\bnot\b|can't|\bexceed"),
         (r"\b450\b", r"^\W*yes\b"),

@@ -263,7 +263,95 @@ def cmd_replay(args) -> None:
             step["control_passes"] = batch(f"control_{i}", replace_step(transcript["messages"], i, same), faults)
         step["runs"] = n
         print(f"step {i} ({step['step']}): corrected {step['passes']}/{n}, control {step['control_passes']}/{n}", flush=True)
-    write_json(CASES / "proof" / f"case_{args.case}.json", {"trace_id": transcript["trace_id"], "steps": steps})
+    convict(args.case, transcript, steps)
+
+
+def convict(number: int, transcript: dict, steps: list[dict]) -> None:
+    """The guilty span is the earliest corrected step that fixes the answer. Nothing else decides it."""
+    guilty = next((s for s in steps if s["passes"] >= 0.8 * s["runs"] and s["control_passes"] <= 0.2 * s["runs"]), None)
+    if not guilty:
+        raise SystemExit(f"case {number}: no step is proven guilty. Redesign the case; do not relabel it.")
+    case = read_json(CASES / f"case_{number}.json")
+    if case["trace_id"] != transcript["trace_id"]:
+        raise SystemExit(f"case {number}: the transcript and the exported trace are different runs")
+    answers = read_json(ANSWERS) if ANSWERS.exists() else {}
+    answers[str(number)] = {
+        "guilty": "missing" if guilty["index"] is None else span_of_step(case, transcript["messages"], guilty["index"]),
+        "planted": bool(transcript["faults"]),
+        "replay_passes": guilty["passes"],
+        "replay_runs": guilty["runs"],
+        "control_passes": guilty["control_passes"],
+        "steps_tried": [{k: s[k] for k in ("index", "step", "passes", "control_passes", "runs")} for s in steps],
+    }
+    write_json(ANSWERS, dict(sorted(answers.items())))
+    print(f"case {number}: guilty {answers[str(number)]['guilty']}")
+
+
+def span_of_step(case: dict, messages: list[dict], index: int) -> str:
+    """The nth model turn in the transcript is the nth model span, and the same for tools."""
+    kind = {"assistant": "model", "tool": "tool"}[messages[index]["role"]]
+    nth = sum(m["role"] == messages[index]["role"] for m in messages[:index])
+    return [s for s in case["spans"] if s["kind"] == kind][nth]["id"]
+
+
+def cmd_build(args) -> None:
+    """Merges cases, proofs, hand-written notes and results into site/data.json."""
+    write_json(ROOT / "site" / "data.json", build(args.cases))
+    print(f"site/data.json written, {(ROOT / 'site' / 'data.json').stat().st_size // 1024} KB")
+
+
+def build(numbers: list[int]) -> dict:
+    answers, notes = read_json(ANSWERS), read_json(ROOT / "data" / "case_notes.json")
+    rows = [json.loads(line) for line in RESULTS.read_text(encoding="utf-8").splitlines()] if RESULTS.exists() else []
+    cases = []
+    for number in numbers:
+        case, answer, note = read_json(CASES / f"case_{number}.json"), answers[str(number)], notes[str(number)]
+        sentry_api.validate_case(case)
+        guilty = next((s for s in case["spans"] if s["id"] == answer["guilty"]), None)
+        if not guilty and answer["guilty"] != "missing":
+            raise SystemExit(f"case {number}: the guilty span is not in the case")
+        # The quoted evidence must really be in the recorded trace.
+        if not any(note["quote"] in s[side] for s in case["spans"] for side in ("input", "output")):
+            raise SystemExit(f"case {number}: the quoted evidence is not in the trace")
+        n = answer["replay_runs"]
+        proof = (
+            f"{note['correction']} The answer came out right in {answer['replay_passes']} of {n} reruns. "
+            f"With that step left as it was, it came out right in {answer['control_passes']} of {n}."
+        )
+        inspector_rows = [r for r in rows if r["case"] == number and r["outcome"] != "rate_limited"]
+        inspector_record = []
+        for version in sorted({r["version"] for r in inspector_rows}):
+            runs = [r for r in inspector_rows if r["version"] == version]
+            wrong = Counter(r["accused"] for r in runs if not r["correct"]).most_common(1)
+            said = ""
+            if wrong:
+                name, times = wrong[0]
+                whom = {None: "gave no accusation", "missing": 'said "missing"'}.get(name, f"accused {spoken(name)}")
+                said = f"When version {version} was wrong it most often {whom} ({times} of {len(runs)} runs)."
+            inspector_record.append(
+                {"version": version, "correct": sum(r["correct"] for r in runs), "runs": len(runs), "note": said}
+            )
+        shot = ROOT / "site" / "shots" / f"case_{number}.png"
+        cases.append(
+            {
+                **{k: case[k] for k in ("id", "title", "question", "answer_given", "answer_correct", "trace_id", "model", "spans")},
+                "answer": {
+                    "guilty": answer["guilty"],
+                    "proof": proof,
+                    "planted": note["planted"],
+                    **{k: note[k] for k in ("explanation", "quote_from", "quote", "lesson")},
+                },
+                "inspector": inspector_record,
+                "screenshot": {"src": f"shots/{shot.name}", "alt": note["screenshot_alt"]} if shot.exists() else None,
+            }
+        )
+    data = {"cases": cases}
+    sentry_api.check_leaks(json.dumps(data, ensure_ascii=False))
+    return data
+
+
+def spoken(name: str) -> str:
+    return f"marker {name}" if name.startswith("H") else f"suspect {name[1:]}"
 
 
 def main() -> None:
@@ -314,6 +402,9 @@ def main() -> None:
     p.add_argument("--environment", default="trials")
 
     command("table", cmd_table, "summarise results/runs.jsonl")
+
+    p = command("build", cmd_build, "write site/data.json")
+    p.add_argument("--cases", type=int, nargs="+", default=[1, 2, 3, 4, 5])
 
     args = parser.parse_args()
     args.func(args)

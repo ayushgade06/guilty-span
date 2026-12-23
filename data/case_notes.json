@@ -1,0 +1,29 @@
+{
+  "1": {
+    "explanation": "The model asked for the right conversion and the tool answered 13:00. Pune is five and a half hours ahead of London, so 18:00 there is 12:30. The tool had dropped the half hour from +05:30, and the model trusted it.",
+    "quote_from": "What suspect 7 was given",
+    "quote": "\"from_city\": \"Pune\"",
+    "lesson": "An ok status only means the tool returned. It never meant the answer was right.",
+    "correction": "We changed the tool's reply from 13:00 to 12:30 and let the agent carry on.",
+    "planted": "This fault was planted: we made the converter ignore half hours.",
+    "screenshot_alt": "Sentry's view of this trace, with the convert_time span open and its result, 13:00, showing"
+  },
+  "3": {
+    "explanation": "The search returned last year's rules. Everything after it was honest work on the wrong document: the slow read was slow but correct, and the refused search had already been retried.",
+    "quote_from": "What the guilty search returned",
+    "quote": "\"best_match\": \"auditorium-2026\"",
+    "lesson": "Look for the first wrong step, not the loudest one. A long bar or a refused call draws the eye and may be innocent.",
+    "correction": "We changed the search result to this year's rules and let the agent carry on.",
+    "planted": "These faults were planted: the search preferred old editions, its first call was refused, and reading was slowed by six seconds.",
+    "screenshot_alt": "Sentry's view of this trace, with the second find_document span open and the 2026 edition in its result"
+  },
+  "5": {
+    "explanation": "The roster was looked up for shift 1, the morning. No suspect chose that number. Marker H1 shows a question going out to the model, but no model step was recorded for it, and the suspects that follow all name a caller that is not in the trace. That lost call was writing the plan. Our code stopped listening at the first closing bracket, missed the shift, and filled in a default.",
+    "quote_from": "What the roster lookup was given",
+    "quote": "\"shift\": 1",
+    "lesson": "Absence is evidence. When code stops reading a streamed reply early, sentry-sdk 3.1.0 never finishes the model span, so it is never sent. This is a known, open bug: sentry-python issue 7847, reported by chrikrah.",
+    "correction": "We ran the question again with the same settings and read the plan to the end.",
+    "planted": "The early stop was planted. The missing span was not: that is how the SDK behaves.",
+    "screenshot_alt": "Sentry's view of this trace, with a web request to the model and no model span above it"
+  }
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guilty Span: every span is green, one of them did it</title>
+<meta name="description" content="Find the step that broke a real AI agent, using its real Sentry trace. Then see if an AI Inspector reading the same evidence got it right.">
+<meta property="og:title" content="Guilty Span">
+<meta property="og:description" content="Every span is green. One of them did it. Can you beat my agent?">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ayushgade06.github.io/guilty-span/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#C6D0D4">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#lineup">Skip to the line-up</a>
+
+<header class="top">
+  <h1>Guilty Span</h1>
+  <p class="premise">Every span is green. One of them did it.</p>
+  <nav aria-label="Cases"><ol id="cases"></ol></nav>
+</header>
+
+<main>
+  <section class="brief" aria-labelledby="case-title">
+    <h2 id="case-title" tabindex="-1">Opening the case files</h2>
+    <dl id="brief"></dl>
+  </section>
+
+  <section class="room" aria-label="The line-up">
+    <div class="wall" id="wall">
+      <ol class="heights" id="heights" aria-hidden="true"></ol>
+      <div class="scroller" id="scroller">
+        <ol class="lineup" id="lineup"></ol>
+      </div>
+      <div class="light" id="light" aria-hidden="true"></div>
+    </div>
+    <div class="actions" id="actions">
+      <button type="button" class="primary" id="accuse" disabled>Pick a suspect to accuse</button>
+      <button type="button" class="second" id="nobody">Nobody here did it</button>
+      <details class="legend">
+        <summary>How to read the line-up</summary>
+        <div>
+          <p>This is one run of an AI agent, recorded by Sentry. Each figure is a span: one step the agent took. They stand in the order they started, and a taller figure took longer.</p>
+          <ul id="legend-shapes"></ul>
+          <p>A yellow marker on the floor is the web request a model call sent. Markers are evidence, not suspects.</p>
+          <p>The word <span class="ok">ok</span> means a step finished without crashing. It does not mean the step was right. The guilty span is the earliest step that, once corrected, makes the final answer right.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="desk" id="desk" aria-live="off"></section>
+  <p class="sr" id="announce" role="status"></p>
+
+  <details class="plain" id="plain">
+    <summary>Show this case as a table</summary>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Suspect</th><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Started</th><th scope="col">Took</th><th scope="col">Status</th><th scope="col">Input</th><th scope="col">Output</th></tr></thead>
+      <tbody id="table"></tbody>
+    </table></div>
+  </details>
+</main>
+
+<footer>
+  <p>Every case is a recording of a real agent run, read back from Sentry. The fest, its people and its numbers are invented. Deliberate faults are named after each verdict. No cookies and no tracking.</p>
+  <p><a href="https://github.com/ayushgade06/guilty-span">Source, traces and results</a></p>
+</footer>
+
+<noscript><p class="noscript">This line-up needs JavaScript. <a href="https://github.com/ayushgade06/guilty-span">The cases and their evidence are also readable on GitHub.</a></p></noscript>
+<script src="game.js" type="module"></script>
+</body>
+</html>

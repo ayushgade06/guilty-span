@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass, field
 
 import openai
 import sentry_sdk
+from sentry_sdk.integrations.stdlib import StdlibIntegration
 
 SAMPLING = {"temperature": 0.7, "top_p": 0.8}  # Qwen's recommended settings for this model
 
@@ -69,6 +70,8 @@ def init_sentry(release: str, environment: str) -> None:
         traces_sample_rate=1.0,  # every run is evidence, so nothing is sampled out
         # Traces get published: keep the machine name and user details out.
         server_name="local",
+        # The OpenAI client starts a helper process to identify the OS. That is not part of the story.
+        disabled_integrations=[StdlibIntegration()],
         data_collection={"user_info": False, "gen_ai": {"inputs": True, "outputs": True}},
     )
 
