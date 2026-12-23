@@ -14,5 +14,60 @@
     "runs": 5
    }
   ]
+ },
+ "2": {
+  "guilty": "b938f831e88e8e65",
+  "planted": false,
+  "replay_passes": 5,
+  "replay_runs": 5,
+  "control_passes": 0,
+  "steps_tried": [
+   {
+    "index": 4,
+    "step": "assistant",
+    "passes": 5,
+    "control_passes": 0,
+    "runs": 5
+   }
+  ]
+ },
+ "3": {
+  "guilty": "b2fb01cd491e8060",
+  "planted": true,
+  "replay_passes": 5,
+  "replay_runs": 5,
+  "control_passes": 0,
+  "steps_tried": [
+   {
+    "index": 3,
+    "step": "tool",
+    "passes": 5,
+    "control_passes": 0,
+    "runs": 5
+   },
+   {
+    "index": 5,
+    "step": "tool",
+    "passes": 0,
+    "control_passes": 0,
+    "runs": 5
+   }
+  ]
+ },
+ "5": {
+  "guilty": "missing",
+  "planted": true,
+  "replay_passes": 5,
+  "replay_runs": 5,
+  "control_passes": 0,
+  "steps_tried": [
+   {
+    "index": null,
+    "step": "the streamed plan, read to the end",
+    "passes": 5,
+    "control_passes": 0,
+    "runs": 5
+   }
+  ]
  }
 }

@@ -8,6 +8,15 @@
     "planted": "This fault was planted: we made the converter ignore half hours.",
     "screenshot_alt": "Sentry's view of this trace, with the convert_time span open and its result, 13:00, showing"
   },
+  "2": {
+    "explanation": "The question said to add 18% tax. Suspect 4 sent the quote to the budget tool without it: 238500 instead of 281430. The tool compared the number it was given and answered correctly. It was the number that was wrong.",
+    "quote_from": "Suspect 5, the budget tool, was given this",
+    "quote": "{\"amount\": 238500, \"budget\": 275000}",
+    "lesson": "Read what went in, not only what came out. A tool can be right about the wrong question.",
+    "correction": "We changed the amount in that one call to 281430 and let the agent carry on.",
+    "planted": "Nobody planted this one. The model did it by itself in 10 of 10 runs.",
+    "screenshot_alt": "Sentry's view of this trace, with the compare_budget span open and 238500 as its amount"
+  },
   "3": {
     "explanation": "The search returned last year's rules. Everything after it was honest work on the wrong document. The refused read was retried, and the slow read was slow but correct.",
     "quote_from": "Suspect 3 searched for the rules and returned this",

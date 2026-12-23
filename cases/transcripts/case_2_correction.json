@@ -1,0 +1,17 @@
+{
+ "index": 4,
+ "message": {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "id": "56J0GUxU9CPMug4YCYTStLgwseFhqN5w",
+    "type": "function",
+    "function": {
+     "name": "compare_budget",
+     "arguments": "{\"amount\":281430,\"budget\":275000}"
+    }
+   }
+  ]
+ }
+}

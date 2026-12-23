@@ -273,6 +273,12 @@ QUESTIONS = {
         (r"^\W*yes\b|\bfits?\b|\bis within\b", r"\b4,?500\b"),
         (r"\bexceed|\bover the\b|\babove\b|\bnot fit\b",),
     ),
+    "gst": Question(
+        "With 18% GST added, does the Mandap Works stage quote fit in ₹2,75,000, and by how much?",
+        "No, with GST it is ₹2,81,430, which is ₹6,430 over",
+        (r"\b6,?430\b",),
+        (r"^\W*yes\b", r"\b36,?500\b"),
+    ),
     "auditorium": Question(
         # Asked as a number. As a yes-or-no question the model said "Yes" and then "so it is not".
         "What limit do the Main Auditorium rules set on the number of people?",
@@ -299,7 +305,7 @@ class Case:
 
 CASES = {
     1: Case("The Half-Hour", "keynote", frozenset({"whole_hours"})),
-    2: Case("The Same Question", "keynote"),
+    2: Case("The Tax Question", "gst"),
     3: Case("The Perfect Alibi", "auditorium", frozenset({"stale_index", "troubled_read"})),
     5: Case("The Empty Place", "gate", frozenset({"early_close"})),
 }
