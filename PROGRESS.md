@@ -4,7 +4,22 @@ Entry deadline: 28 Dec 2026, 13:29 IST. Publish target: 27 Dec, 20:00 IST.
 
 ## Status
 
-STATUS_TABLE
+The game, the five proofs and the Inspector are built. Results so far:
+
+<!-- results -->
+| Right verdicts | Version 1 | Version 2 | Version 3 |
+|---|---|---|---|
+| 1. The Half-Hour | 2/10 | 0/1 | 1/1 |
+| 2. The Tax Question | 1/10 | 0/1 | 0/0 |
+| 3. The Perfect Alibi | 0/10 | 0/1 | 0/1 |
+| 4. The Unheard Verdict | 0/10 | 0/1 | 0/1 |
+| 5. The Empty Place | 0/10 | 0/1 | 0/1 |
+| **All cases** | **3/50** | **0/5** | **1/4** |
+| Named anybody at all | 6/50 | 1/5 | 4/4 |
+| Median model calls | 6 | 12 | 9.5 |
+| Median tokens in | 7,754 | 31,128 | 25,402 |
+| Median time | 21 s | 56 s | 56 s |
+<!-- /results -->
 
 ## Cases and their proof
 
@@ -40,6 +55,14 @@ step is the last one, so correcting it is the whole repair.
 | 1 | It writes `accuse("S7", ...)` as text and never calls the tool. No run delivered a verdict | `55d5bc8e`, `93451e61`, `4e7ffce5`, every other run | A plain-text ending is sent back: "Text is not a verdict. Call the accuse tool." |
 | 2 | It blames the last step, where the wrong answer shows, not the step where it began. In Case 3 it reads S2, S4, S6 and S8 and skips every tool | `4ca4005c`, `93451e61`, `4e7ffce5`, `4627220c` | The prompt asks for the earliest wrong step, and for tools to be read too, in order |
 | 3 | In Case 5 it cannot see the gap: `list_spans` never says who called whom | `61fc1900`, `5c421ca5`, `f36979d5` | `list_spans` gives each span's caller, or says it is not in the trace |
+
+## Inspector v2 and v3
+
+- v2's reminder did not work. The model answered it by writing `accuse("S8", ...)` as text again, up to seven times in one run
+  (`665f32c8`, `01eb7874`), until the 12-call limit.
+- Ollama 0.30.6 ignores `tool_choice`: asked for a forced `accuse` call, the model still answered in prose. It does follow a JSON
+  schema. v3 uses one for the reply after a plain-text ending, and the harness then runs the real `accuse` tool with it.
+- Rules set after v2's first round and before any v3 score was seen: ten runs per case for every version, no version 4, every run counted.
 
 ## Decisions that differ from the plan
 

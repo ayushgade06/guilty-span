@@ -179,9 +179,21 @@
    "inspector": [
     {
      "version": "1",
+     "correct": 2,
+     "runs": 10,
+     "note": "When version 1 was wrong it most often ended without accusing anyone (8 of 10 runs)."
+    },
+    {
+     "version": "2",
      "correct": 0,
-     "runs": 6,
-     "note": "When version 1 was wrong it most often ended without accusing anyone (6 of 6 runs)."
+     "runs": 1,
+     "note": "When version 2 was wrong it most often ended without accusing anyone (1 of 1 runs)."
+    },
+    {
+     "version": "3",
+     "correct": 1,
+     "runs": 1,
+     "note": ""
     }
    ],
    "screenshot": {
@@ -329,9 +341,15 @@
    "inspector": [
     {
      "version": "1",
+     "correct": 1,
+     "runs": 10,
+     "note": "When version 1 was wrong it most often ended without accusing anyone (7 of 10 runs)."
+    },
+    {
+     "version": "2",
      "correct": 0,
-     "runs": 6,
-     "note": "When version 1 was wrong it most often ended without accusing anyone (6 of 6 runs)."
+     "runs": 1,
+     "note": "When version 2 was wrong it most often ended without accusing anyone (1 of 1 runs)."
     }
    ],
    "screenshot": {
@@ -519,8 +537,20 @@
     {
      "version": "1",
      "correct": 0,
-     "runs": 5,
-     "note": "When version 1 was wrong it most often ended without accusing anyone (5 of 5 runs)."
+     "runs": 10,
+     "note": "When version 1 was wrong it most often ended without accusing anyone (10 of 10 runs)."
+    },
+    {
+     "version": "2",
+     "correct": 0,
+     "runs": 1,
+     "note": "When version 2 was wrong it most often ended without accusing anyone (1 of 1 runs)."
+    },
+    {
+     "version": "3",
+     "correct": 0,
+     "runs": 1,
+     "note": "When version 3 was wrong it most often accused suspect 8 (1 of 1 runs)."
     }
    ],
    "screenshot": {
@@ -533,7 +563,7 @@
    "title": "The Unheard Verdict",
    "question": "FestDesk was asked \"At what time, in London, does our London speaker need to join the keynote?\" and answered \"The London speaker needs to join at 13:00 in London.\" Which span caused the mistake?",
    "answer_given": "Nobody was accused",
-   "answer_correct": "Accuse span S7",
+   "answer_correct": "Accuse FestDesk's convert_time step",
    "trace_id": "55d5bc8e11f9460f8a2d6ed3109cfa10",
    "model": "qwen3-4b-instruct-8k",
    "spans": [
@@ -743,7 +773,26 @@
     "quote": "accuse(\"S7\", \"The time conversion from Pune to London was incorrect; it returned 13:00 instead of the correct 12:30.\")",
     "lesson": "Saying is not doing. If an agent must act, check the trace for the action, not the reply for a promise."
    },
-   "inspector": [],
+   "inspector": [
+    {
+     "version": "1",
+     "correct": 0,
+     "runs": 10,
+     "note": "When version 1 was wrong it most often ended without accusing anyone (9 of 10 runs)."
+    },
+    {
+     "version": "2",
+     "correct": 0,
+     "runs": 1,
+     "note": "When version 2 was wrong it most often ended without accusing anyone (1 of 1 runs)."
+    },
+    {
+     "version": "3",
+     "correct": 0,
+     "runs": 1,
+     "note": "When version 3 was wrong it most often accused suspect 7 (1 of 1 runs)."
+    }
+   ],
    "screenshot": {
     "src": "shots/case_4.png",
     "alt": "Sentry's view of this trace, with the last model call open. Its output names S7 in plain text, and no accuse step follows"
@@ -864,8 +913,20 @@
     {
      "version": "1",
      "correct": 0,
-     "runs": 5,
-     "note": "When version 1 was wrong it most often ended without accusing anyone (5 of 5 runs)."
+     "runs": 10,
+     "note": "When version 1 was wrong it most often ended without accusing anyone (10 of 10 runs)."
+    },
+    {
+     "version": "2",
+     "correct": 0,
+     "runs": 1,
+     "note": "When version 2 was wrong it most often accused suspect 2 (1 of 1 runs)."
+    },
+    {
+     "version": "3",
+     "correct": 0,
+     "runs": 1,
+     "note": "When version 3 was wrong it most often accused suspect 2 (1 of 1 runs)."
     }
    ],
    "screenshot": {

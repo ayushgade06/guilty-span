@@ -34,7 +34,26 @@ When an agent gives a wrong answer, usually nothing crashes. Every step reports 
 
 ## Results
 
-RESULTS_BLOCK
+The Inspector is a 4B model. Each version changes what the last one's traces showed was wrong.
+
+- **Version 1** has a plain prompt and three tools.
+- **Version 2** is told to look for the earliest mistake, sees which span called which, and is sent back when it ends in plain text.
+- **Version 3** is version 2, but that last reply can only be a verdict. A JSON schema enforces it.
+
+<!-- results -->
+| Right verdicts | Version 1 | Version 2 | Version 3 |
+|---|---|---|---|
+| 1. The Half-Hour | 2/10 | 0/1 | 1/1 |
+| 2. The Tax Question | 1/10 | 0/1 | 0/0 |
+| 3. The Perfect Alibi | 0/10 | 0/1 | 0/1 |
+| 4. The Unheard Verdict | 0/10 | 0/1 | 0/1 |
+| 5. The Empty Place | 0/10 | 0/1 | 0/1 |
+| **All cases** | **3/50** | **0/5** | **1/4** |
+| Named anybody at all | 6/50 | 1/5 | 4/4 |
+| Median model calls | 6 | 12 | 9.5 |
+| Median tokens in | 7,754 | 31,128 | 25,402 |
+| Median time | 21 s | 56 s | 56 s |
+<!-- /results -->
 
 [`PROGRESS.md`](PROGRESS.md) has the trace IDs, the replay counts and what each trace led us to change.
 
