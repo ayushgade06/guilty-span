@@ -38,7 +38,9 @@ def get(path: str, **params) -> dict:
     for key, value in params.items():
         for item in value if isinstance(value, list) else [value]:
             command += ["-f", f"{key}={item}"]
-    done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    # The CLI caches replies. Without this, polling for new spans repeats the first, empty answer.
+    env = {**os.environ, "SENTRY_NO_CACHE": "1"}
+    done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=60, env=env)
     try:
         reply = json.loads(done.stdout)
     except json.JSONDecodeError:

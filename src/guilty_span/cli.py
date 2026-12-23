@@ -163,14 +163,28 @@ def cmd_table(args) -> None:
 # --- evidence ---------------------------------------------------------------------
 
 
+def subject(run: dict) -> dict:
+    """What a case says about its run. An Inspector run can itself become a case."""
+    if run["agent"] == "FestDesk":
+        question = festdesk.QUESTIONS[run["question"]]
+        return {"question": question.text, "answer_given": run["answer"], "answer_correct": question.correct}
+    looked_at, guilty = read_json(CASES / f"case_{run['case']}.json"), guilty_label(run["case"])
+    return {
+        "setting": "The Inspector is an agent that reads another agent's trace and names the step that caused a wrong answer.",
+        "question": f"FestDesk was asked: {looked_at['question']} It answered: {looked_at['answer_given']} "
+        f"The right answer is: {looked_at['answer_correct']}. Which span caused the mistake?",
+        "answer_given": "It accused {accused}: {reason}".format(**json.loads(run["answer"])),
+        "answer_correct": "The step was never recorded: missing" if guilty == "missing" else f"Span {guilty}",
+    }
+
+
 def cmd_export(args) -> None:
     """Reads one recorded run back from Sentry and writes it as a case file."""
     run = read_json(RUNS / f"{args.trace_id}.json")
     number = args.case
-    case = festdesk.CASES[number]
-    question = festdesk.QUESTIONS[run["question"]]
+    faults = run.get("faults", [])
     # The loop's own counts say how many spans to wait for: agent, tools, and HTTP per model call.
-    lost = 1 if "early_close" in run["faults"] else 0
+    lost = 1 if "early_close" in faults else 0
     rows = sentry_api.fetch_trace(run["trace_id"], 1 + run["tool_calls"] + 2 * run["model_calls"] - lost)
     spans = sentry_api.to_spans(rows)
     totals = [sum(s[key] or 0 for s in spans) for key in ("input_tokens", "output_tokens")]
@@ -178,17 +192,16 @@ def cmd_export(args) -> None:
         raise sentry_api.ExportError(f"token totals differ: Sentry {totals}, run {run['input_tokens'], run['output_tokens']}")
     data = {
         "id": number,
-        "title": case.title,
-        "question": question.text,
-        "answer_given": run["answer"],
-        "answer_correct": question.correct,
+        "title": args.title or festdesk.CASES[number].title,
+        **subject(run),
         "trace_id": run["trace_id"],
         "model": run["model"],
         "sdk": f"sentry-sdk {sentry_sdk.VERSION}",
         "spans": spans,
     }
     sentry_api.write_case(CASES / f"case_{number}.json", data)
-    transcript = {k: run[k] for k in ("trace_id", "question", "faults", "seed", "messages")}
+    transcript = {k: run[k] for k in ("agent", "trace_id", "seed", "messages")}
+    transcript |= {"faults": faults, **{k: run[k] for k in ("question", "case", "version") if run.get(k)}}
     sentry_api.check_leaks(json.dumps(transcript, ensure_ascii=False))
     write_json(CASES / "transcripts" / f"case_{number}.json", transcript)
     print(f"case {number}: {len(spans)} spans, {totals[0]}+{totals[1]} tokens, matches the run's own counts")
@@ -200,7 +213,11 @@ def corrections(transcript: dict, manual: dict | None) -> list[tuple[int, str | 
     A tool step is corrected by running the same call with all faults off. If the result does not
     change, that step was not wrong. Model steps need a hand-written correction (`manual`).
     """
-    clean, calls, found = festdesk.make_tools(frozenset()), {}, []
+    if transcript["agent"] == "FestDesk":
+        clean = festdesk.make_tools(frozenset())
+    else:
+        clean = inspector.make_tools(read_json(CASES / f"case_{transcript['case']}.json"), transcript["version"])
+    calls, found = {}, []
     for index, message in enumerate(transcript["messages"]):
         for call in message.get("tool_calls") or []:
             calls[call["id"]] = call["function"]
@@ -224,7 +241,11 @@ def cmd_replay(args) -> None:
     The control replays the same prefix without the correction.
     """
     transcript = read_json(CASES / "transcripts" / f"case_{args.case}.json")
-    faults, name, n = transcript["faults"], transcript["question"], args.count
+    faults, n = transcript["faults"], args.count
+    if transcript["agent"] == "FestDesk":
+        base = ["run", "--question", transcript["question"]]
+    else:
+        base = ["inspect", "--case", str(transcript["case"]), "--version", transcript["version"]]
     manual_path = CASES / "transcripts" / f"case_{args.case}_correction.json"
     steps = []
     if "early_close" in faults:
@@ -242,7 +263,7 @@ def cmd_replay(args) -> None:
             write_json(path, messages)
             extra = ["--resume", str(path)]
         jobs = [
-            ["run", "--question", name, "--faults", ",".join(use_faults), "--environment", "replay", "--seed", str(500 + i), *extra]
+            [*base, *(["--faults", ",".join(use_faults)] if use_faults else []), "--environment", "replay", "--seed", str(500 + i), *extra]
             for i in range(n)
         ]
         passes = 0
@@ -384,6 +405,7 @@ def main() -> None:
     p = command("export", cmd_export, "read a recorded run back from Sentry into a case file")
     p.add_argument("--case", type=int, required=True)
     p.add_argument("--trace-id", required=True)
+    p.add_argument("--title", help="needed for a case that is an Inspector run")
 
     p = command("replay", cmd_replay, "prove which step is guilty")
     p.add_argument("--case", type=int, required=True)

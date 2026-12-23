@@ -1,9 +1,6 @@
 {
- "trace_id": "bf78cf66881549d791ae11d3965dd9d2",
- "question": "gate",
- "faults": [
-  "early_close"
- ],
+ "agent": "FestDesk",
+ "trace_id": "2483bfe62c6e4b23948f1f1dda41a695",
  "seed": 1,
  "messages": [
   {
@@ -63,5 +60,10 @@
    "role": "assistant",
    "content": "The volunteers covering the Main Gate in the evening are Aarav Kulkarni, Meher Irani, and Tanvi Joshi. They report to the security cabin beside the bicycle stand, 20 minutes early."
   }
- ]
+ ],
+ "faults": [
+  "early_close"
+ ],
+ "question": "gate",
+ "case": 5
 }

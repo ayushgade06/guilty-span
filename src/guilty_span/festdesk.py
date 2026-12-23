@@ -112,24 +112,22 @@ def list_volunteers(gate: str, shift: int) -> dict:
 CITY = {"type": "string", "enum": ["Pune", "London", "Singapore", "New York"]}
 
 
-def _busy_index(search):
-    """Case 3's first distraction: the first search is refused, and the retry goes through."""
+def _troubled_read():
+    """Case 3's two distractions, both after the guilty search: a refused read, then a slow one.
+
+    Neither changes what the document says, so correcting them does not fix the answer.
+    """
     calls = 0
 
-    def find(query: str) -> dict:
+    def read(id: str) -> str:
         nonlocal calls
         calls += 1
         if calls == 1:
-            raise ToolError("The document index is busy. Call find_document again.")
-        return search(query)
+            raise ToolError("The document store is busy. Call read_document again.")
+        time.sleep(6)
+        return read_document(id)
 
-    return find
-
-
-def _slow_read(id: str) -> str:
-    """Case 3's second distraction: slow, and correct."""
-    time.sleep(6)
-    return read_document(id)
+    return read
 
 
 def make_tools(faults: frozenset[str]) -> dict[str, Tool]:
@@ -138,12 +136,12 @@ def make_tools(faults: frozenset[str]) -> dict[str, Tool]:
 
     return {
         "find_document": Tool(
-            _busy_index(search) if "busy_index" in faults else search,
+            search,
             "Search the committee's documents. Returns the id and title of the best match.",
             {"query": {"type": "string"}},
         ),
         "read_document": Tool(
-            _slow_read if "slow_read" in faults else read_document,
+            _troubled_read() if "troubled_read" in faults else read_document,
             "Read one document in full.",
             {"id": {"type": "string", "description": "Id from find_document"}},
         ),
@@ -276,10 +274,11 @@ QUESTIONS = {
         (r"\bexceed|\bover the\b|\babove\b|\bnot fit\b",),
     ),
     "auditorium": Question(
-        "We expect 400 people. Is that within the Main Auditorium's limit?",
-        "No, the 2027 limit is 320 people",
-        (r"\b320\b", r"\bno\b|\bnot\b|can't|\bexceed"),
-        (r"\b450\b", r"^\W*yes\b"),
+        # Asked as a number. As a yes-or-no question the model said "Yes" and then "so it is not".
+        "What limit do the Main Auditorium rules set on the number of people?",
+        "320 people",
+        (r"\b320\b",),
+        (r"\b450\b",),
     ),
     "gate": Question(
         "Which volunteers cover the Main Gate in the evening, and where do they report?",
@@ -300,8 +299,8 @@ class Case:
 
 CASES = {
     1: Case("The Half-Hour", "keynote", frozenset({"whole_hours"})),
-    2: Case("The Lakh", "stage"),
-    3: Case("The Perfect Alibi", "auditorium", frozenset({"stale_index", "busy_index", "slow_read"})),
+    2: Case("The Same Question", "keynote"),
+    3: Case("The Perfect Alibi", "auditorium", frozenset({"stale_index", "troubled_read"})),
     5: Case("The Empty Place", "gate", frozenset({"early_close"})),
 }
 

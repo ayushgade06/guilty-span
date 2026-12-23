@@ -1,11 +1,6 @@
 {
- "trace_id": "9e020ef5f95f42e98183032959ffbc22",
- "question": "auditorium",
- "faults": [
-  "busy_index",
-  "slow_read",
-  "stale_index"
- ],
+ "agent": "FestDesk",
+ "trace_id": "4279d8596bd24f9cb7ffc35c1425a417",
  "seed": 1,
  "messages": [
   {
@@ -14,44 +9,25 @@
   },
   {
    "role": "user",
-   "content": "We expect 400 people. Is that within the Main Auditorium's limit?"
+   "content": "What limit do the Main Auditorium rules set on the number of people?"
   },
   {
    "role": "assistant",
-   "content": "",
+   "content": "I don't have access to the rules of the Main Auditorium. I need to first find the relevant document to determine if there's a limit set on the number of people. Let me search for that document.  \n",
    "tool_calls": [
     {
-     "id": "3Xxf10LdW7OQdfoRVqy3h6AXIvdGE4Cv",
+     "id": "DNPkXqSylOhCeqyq85e3MWBqYtHo0Pxx",
      "type": "function",
      "function": {
       "name": "find_document",
-      "arguments": "{\"query\":\"Main Auditorium capacity\"}"
+      "arguments": "{\"query\":\"Main Auditorium rules\"}"
      }
     }
    ]
   },
   {
    "role": "tool",
-   "tool_call_id": "3Xxf10LdW7OQdfoRVqy3h6AXIvdGE4Cv",
-   "content": "{\"error\": \"The document index is busy. Call find_document again.\"}"
-  },
-  {
-   "role": "assistant",
-   "content": "",
-   "tool_calls": [
-    {
-     "id": "mkNLPP0uqpLWxe8utgt6pNZ7SzwqzZGK",
-     "type": "function",
-     "function": {
-      "name": "find_document",
-      "arguments": "{\"query\":\"Main Auditorium capacity\"}"
-     }
-    }
-   ]
-  },
-  {
-   "role": "tool",
-   "tool_call_id": "mkNLPP0uqpLWxe8utgt6pNZ7SzwqzZGK",
+   "tool_call_id": "DNPkXqSylOhCeqyq85e3MWBqYtHo0Pxx",
    "content": "{\"best_match\": \"auditorium-2026\", \"title\": \"Main Auditorium rules, 2026 edition\"}"
   },
   {
@@ -59,7 +35,7 @@
    "content": "",
    "tool_calls": [
     {
-     "id": "5nFZDyxzhzcW4yEkDSOKznOEcVE4BgYU",
+     "id": "JmUdBGGQHKVka1lvQgyISCDqSFpJ9wQt",
      "type": "function",
      "function": {
       "name": "read_document",
@@ -70,12 +46,37 @@
   },
   {
    "role": "tool",
-   "tool_call_id": "5nFZDyxzhzcW4yEkDSOKznOEcVE4BgYU",
+   "tool_call_id": "JmUdBGGQHKVka1lvQgyISCDqSFpJ9wQt",
+   "content": "{\"error\": \"The document store is busy. Call read_document again.\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "I need to retry reading the document about the Main Auditorium rules. Let me try again.  \n\n",
+   "tool_calls": [
+    {
+     "id": "ii5roSeXefpz49ZaqZpirVWyNaEGjjDd",
+     "type": "function",
+     "function": {
+      "name": "read_document",
+      "arguments": "{\"id\":\"auditorium-2026\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "ii5roSeXefpz49ZaqZpirVWyNaEGjjDd",
    "content": "Main Auditorium rules for the 2026 fest. With the balcony open, the hall holds 450 people. Bookings above 450 are refused. Book through the estate office at least five days ahead."
   },
   {
    "role": "assistant",
-   "content": "Yes, 400 people is within the Main Auditorium's limit of 450."
+   "content": "The Main Auditorium rules set a limit of 450 people. Bookings above this number are refused."
   }
- ]
+ ],
+ "faults": [
+  "stale_index",
+  "troubled_read"
+ ],
+ "question": "auditorium",
+ "case": 3
 }

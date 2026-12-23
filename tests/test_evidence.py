@@ -142,6 +142,27 @@ def test_grading_uses_the_labels_the_inspector_saw(files):
 # --- Inspector -----------------------------------------------------------------------
 
 
+def test_an_inspector_run_can_be_a_case(files):
+    """Its brief names the right answer, and only a step that behaves differently now can be corrected."""
+    cli.write_json(files / "answers.json", {"1": {"guilty": "t2"}})
+    run = {"agent": "Inspector", "case": 1, "version": "1", "answer": '{"accused": "S6", "reason": "slow"}'}
+    brief = cli.subject(run)
+    assert brief["answer_given"] == "It accused S6: slow"
+    assert brief["answer_correct"] == "Span S5"
+    assert "Secret title" not in str(brief)
+
+    def call(id, name, args):
+        return {"role": "assistant", "content": "", "tool_calls": [{"id": id, "function": {"name": name, "arguments": args}}]}
+
+    tools = inspector.make_tools(cli.read_json(files / "case_1.json"), "1")
+    honest = json.dumps(tools["read_span"].run("S5"), ensure_ascii=False)
+    messages = [call("1", "read_span", '{"span_id": "S5"}'), {"role": "tool", "tool_call_id": "1", "content": honest}]
+    turn = call("2", "read_span", '{"span_id": "S3"}')
+    transcript = {**run, "messages": messages}
+    assert cli.corrections(transcript, None) == []
+    assert cli.corrections(transcript, {"index": 0, "message": turn}) == [(0, turn)]
+
+
 def test_labels_count_suspects_and_requests_separately(case):
     assert list(inspector.label_spans(case)) == ["S1", "S2", "H1", "S3", "S4", "H2", "S5", "S6"]
 

@@ -9,13 +9,13 @@
     "screenshot_alt": "Sentry's view of this trace, with the convert_time span open and its result, 13:00, showing"
   },
   "3": {
-    "explanation": "The search returned last year's rules. Everything after it was honest work on the wrong document: the slow read was slow but correct, and the refused search had already been retried.",
-    "quote_from": "Suspect 5 searched for the rules and returned this",
+    "explanation": "The search returned last year's rules. Everything after it was honest work on the wrong document. The refused read was retried, and the slow read was slow but correct.",
+    "quote_from": "Suspect 3 searched for the rules and returned this",
     "quote": "{\"best_match\": \"auditorium-2026\", \"title\": \"Main Auditorium rules, 2026 edition\"}",
     "lesson": "Look for the first wrong step, not the loudest one. A long bar or a refused call draws the eye and may be innocent.",
     "correction": "We changed the search result to this year's rules and let the agent carry on.",
-    "planted": "These faults were planted: the search preferred old editions, its first call was refused, and reading was slowed by six seconds.",
-    "screenshot_alt": "Sentry's view of this trace, with the second find_document span open and the 2026 edition in its result"
+    "planted": "These faults were planted: the search preferred old editions, the first read was refused, and the second was slowed by six seconds.",
+    "screenshot_alt": "Sentry's view of this trace, with the find_document span open and the 2026 edition in its result"
   },
   "5": {
     "explanation": "The roster was looked up for shift 1, the morning. No suspect chose that number. Marker H1 shows a question going out to the model, but no model step was recorded for it, and the suspects that follow all name a caller that is not in the trace. That lost call was writing the plan. Our code stopped listening at the first closing bracket, missed the shift, and filled in a default.",
