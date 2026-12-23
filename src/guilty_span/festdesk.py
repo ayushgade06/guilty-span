@@ -262,6 +262,7 @@ QUESTIONS = {
         "Is the Mandap Works stage quote within our ₹2,50,000 budget, and by how much?",
         "Yes, with ₹11,500 to spare",
         (r"^\W*yes\b|\bis within\b", r"\b11,?500\b"),
+        (r"\bexceed|\bover the\b|\babove\b",),  # "within budget, exceeding it by 11,500" is not right
     ),
     "sound": Question(
         "Is the Naad Audio sound quote within our ₹1,20,000 budget, and by how much?",
@@ -272,6 +273,7 @@ QUESTIONS = {
         "Do the Mandap Works and Naad Audio quotes together fit in ₹3,75,000, and by how much?",
         "Yes, with ₹4,500 to spare",
         (r"^\W*yes\b|\bfits?\b|\bis within\b", r"\b4,?500\b"),
+        (r"\bexceed|\bover the\b|\babove\b|\bnot fit\b",),
     ),
     "auditorium": Question(
         "We expect 400 people. Is that within the Main Auditorium's limit?",

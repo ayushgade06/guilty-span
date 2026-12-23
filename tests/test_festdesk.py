@@ -59,4 +59,6 @@ def test_grading():
     assert not q["auditorium"].grade("Yes, it holds 450 people.")
     assert q["stage"].grade("Yes, it is within budget by ₹11,500.")
     assert not q["stage"].grade("Yes, it is within budget by ₹22,61,500.")
+    # A real run said this. Half right is wrong.
+    assert not q["stage"].grade("Yes, the quote is within our ₹2,50,000 budget. It exceeds the budget by ₹11,500.")
     assert not q["gate"].grade("Aarav Kulkarni, Meher Irani and Tanvi Joshi, at the security cabin.")
