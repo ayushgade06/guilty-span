@@ -184,6 +184,10 @@ footer p { max-width: 70ch; }
 footer p + p { margin-top: 8px; }
 .noscript { padding: 20px var(--edge); background: var(--placard); }
 
+@media (max-width: 960px) {
+  .verdict { grid-template-columns: minmax(0, 1fr); }
+  .record { max-width: 380px; }
+}
 @media (max-width: 700px) {
   :root { --beam: 66px; --wall-height: 350px; --floor-height: 70px; }
   .premise { flex-basis: 100%; order: 3; }
@@ -200,7 +204,7 @@ footer p + p { margin-top: 8px; }
   .actions > button { flex: 1 1 0; min-height: 46px; padding: 0 8px; font-size: 1.0625rem; }
   .legend { flex-basis: 100%; margin: 0; }
   .legend summary { padding: 4px 0; }
-  .evidence, .verdict { grid-template-columns: minmax(0, 1fr); }
+  .evidence { grid-template-columns: minmax(0, 1fr); }
   .dots i { width: 11px; height: 18px; }
   .record { gap: 6px 8px; font-size: .9375rem; }
   .views { margin-left: 0; }
