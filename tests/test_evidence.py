@@ -147,8 +147,9 @@ def test_an_inspector_run_can_be_a_case(files):
     cli.write_json(files / "answers.json", {"1": {"guilty": "t2"}})
     run = {"agent": "Inspector", "case": 1, "version": "1", "answer": '{"accused": "S6", "reason": "slow"}'}
     brief = cli.subject(run)
-    assert brief["answer_given"] == "It accused S6: slow"
-    assert brief["answer_correct"] == "Span S5"
+    assert brief["answer_given"] == "It accused span S6"
+    assert brief["answer_correct"] == "Accuse FestDesk's tool step"
+    assert cli.subject({**run, "answer": "I think it was S5."})["answer_given"] == "Nobody was accused"
     assert "Secret title" not in str(brief)
 
     def call(id, name, args):
@@ -165,6 +166,14 @@ def test_an_inspector_run_can_be_a_case(files):
 
 def test_labels_count_suspects_and_requests_separately(case):
     assert list(inspector.label_spans(case)) == ["S1", "S2", "H1", "S3", "S4", "H2", "S5", "S6"]
+
+
+def test_only_version_2_shows_who_called_whom(case):
+    case["spans"].append(span("h9", "http", "never-recorded", 9))
+    rows = {v: {r["id"]: r for r in inspector.make_tools(case, v)["list_spans"].run()} for v in inspector.PROMPTS}
+    assert not any("called_by" in row for row in rows["1"].values())
+    assert rows["2"]["H1"]["called_by"] == "S2"
+    assert rows["2"]["H3"]["called_by"] == "a span that is not in this trace"
 
 
 @pytest.mark.parametrize("version", inspector.PROMPTS)
@@ -187,3 +196,10 @@ def test_accusations(case):
     assert inspector.accused('{"accused": "S4", "reason": "r"}') == "S4"
     for nothing in ("", "I think it was S4", "[1]", '{"error": "x"}'):
         assert inspector.accused(nothing) is None
+
+
+def test_how_a_wrong_verdict_is_described():
+    assert cli.spoken(None) == "ended without accusing anyone"
+    assert cli.spoken("missing") == "said the step was missing"
+    assert cli.spoken("H2") == "accused marker H2"
+    assert cli.spoken("S6") == "accused suspect 6"

@@ -21,12 +21,13 @@
   --floor-height: 74px;
   --edge: clamp(16px, 4vw, 56px);
   --sign: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --text: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 * { box-sizing: border-box; }
 html { background: var(--wall); }
-body { margin: 0; color: var(--ink); font: 400 1rem/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+body { margin: 0; color: var(--ink); font: 400 1rem/1.5 var(--text); }
 h1, h2, h3, p, dl, dd, ol, ul { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
 h1, h2, h3 { font-family: var(--sign); font-weight: 600; line-height: 1.05; }
@@ -74,7 +75,7 @@ h2:focus, h3:focus { outline: none; }
 .heights span { transform: translateY(-1.15em); }
 .scroller { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
 .lineup { display: flex; justify-content: center; min-width: max-content; height: 100%; padding: 0 calc(var(--edge) + 40px); }
-.place { position: relative; width: clamp(88px, 9.4vw, 132px); height: 100%; flex: none; }
+.place { position: relative; width: clamp(88px, min(9.4vw, (100vw - 2 * var(--edge) - 120px) / var(--count, 8)), 132px); height: 100%; flex: none; }
 
 .suspect { position: absolute; inset: auto 0 0; width: 100%; padding: 0; border: 0; background: none; }
 .suspect svg { display: block; margin: 0 auto calc(var(--floor-height) - 16px); overflow: visible; }
@@ -105,8 +106,8 @@ h2:focus, h3:focus { outline: none; }
   background: radial-gradient(ellipse var(--beam, 105px) 78% at var(--x) 46%, transparent 0 82%, rgb(27 34 38 / .72) 100%); }
 .light.on { opacity: 1; }
 .is-guilty .body { fill: var(--guilty); }
-.is-guilty .marker path { fill: var(--guilty); }
-.is-guilty .marker text { fill: var(--paper); }
+.empty.is-guilty .marker path { fill: var(--guilty); }
+.empty.is-guilty .marker text { fill: var(--paper); }
 
 /* --- actions --- */
 .actions { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px var(--edge); background: var(--ink); color: var(--paper); }
@@ -148,6 +149,7 @@ pre, .turn p, .pairs dd, code { font: 400 .875rem/1.55 var(--mono); white-space:
 .call { background: #eef2f3; padding: 8px 10px; margin-top: 4px; }
 .pairs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; }
 .pairs dt { color: var(--ink-soft); font-size: .9375rem; }
+.pairs dt, .turn b { font-family: var(--text); }
 
 .verdict { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px 56px; }
 .verdict h3 { font-size: clamp(2rem, 4.6vw, 3.25rem); }

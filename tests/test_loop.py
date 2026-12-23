@@ -81,6 +81,19 @@ def test_step_limit(stub):
     assert (run.outcome, run.model_calls) == ("step_limit", 3)
 
 
+def test_text_is_not_a_verdict_when_a_tool_must_end_the_run(stub):
+    stub(reply("It was S7"), reply("", ("double", {"x": 1})))
+    run = go(stop_tool="double", insist="Call the tool.")
+    assert [m["role"] for m in run.messages[-4:]] == ["assistant", "user", "assistant", "tool"]
+    assert run.outcome == "ok" and run.model_calls == 2
+
+
+def test_insisting_still_stops_at_the_limit(stub):
+    stub(*[reply("It was S7")] * 5)
+    run = go(stop_tool="double", insist="Call the tool.", max_calls=3)
+    assert run.outcome == "step_limit" and run.model_calls == 3
+
+
 def test_failed_call_fails_the_run(stub):
     stub(openai.APIConnectionError(request=httpx.Request("POST", "http://x")))
     run = go()

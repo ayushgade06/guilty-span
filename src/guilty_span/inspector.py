@@ -15,6 +15,15 @@ Use list_spans to see the trace and read_span to see what went into a span and w
 When you are sure, call accuse with the span's id and a short reason.
 If the step that caused the mistake was never recorded in the trace, accuse "missing"."""
 
+# Each change answers something seen in version 1's traces. The trace IDs are in PROGRESS.md.
+PROMPT_V2 = (
+    PROMPT_V1
+    + """
+Read the spans in order from S1, tools as well as model calls, before you decide.
+The guilty span is the earliest one that did something wrong with what it was given. Later spans often only repeat the mistake."""
+)
+INSIST = "Nobody has been accused yet. Text is not a verdict. Call the accuse tool."
+
 
 def label_spans(case: dict) -> dict[str, dict]:
     """Suspects are S1, S2... and HTTP requests H1, H2..., both in start order, as in the game."""
@@ -29,9 +38,12 @@ def label_spans(case: dict) -> dict[str, dict]:
 def make_tools(case: dict, version: str) -> dict[str, Tool]:
     labels = label_spans(case)
 
+    ids = {span["id"]: label for label, span in labels.items()}
+
     def list_spans():
-        return [
-            {
+        rows = []
+        for label, span in labels.items():
+            row = {
                 "id": label,
                 "type": span["kind"],
                 "name": span["name"],
@@ -39,8 +51,10 @@ def make_tools(case: dict, version: str) -> dict[str, Tool]:
                 "duration_ms": round(span["duration_ms"]),
                 "status": span["status"],
             }
-            for label, span in labels.items()
-        ]
+            if version != "1" and span["parent_id"]:
+                row["called_by"] = ids.get(span["parent_id"], "a span that is not in this trace")
+            rows.append(row)
+        return rows
 
     def find(span_id: str) -> dict:
         span = labels.get(span_id.strip().upper())
@@ -72,7 +86,7 @@ def make_tools(case: dict, version: str) -> dict[str, Tool]:
     }
 
 
-PROMPTS = {"1": PROMPT_V1}
+PROMPTS = {"1": PROMPT_V1, "2": PROMPT_V2}
 
 
 SETTING = "FestDesk is an agent that helps a student committee in Pune, India, plan a fest for January 2027."
@@ -96,6 +110,7 @@ def inspect(case: dict, version: str, *, seed: int, grade, messages: list[dict] 
         conversation_id=f"insp_{version}_{os.urandom(6).hex()}",
         max_calls=12,
         stop_tool="accuse",
+        insist=None if version == "1" else INSIST,
         grade=grade,
     )
 

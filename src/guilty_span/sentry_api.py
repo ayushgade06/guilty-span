@@ -164,8 +164,8 @@ def validate_case(case: dict) -> None:
     if len(lost) > 1 or [s for s in case["spans"] if s["parent_id"] and s["parent_id"] not in {*ids, *lost}]:
         problems.append("a parent that does not exist")
     suspects = [s for s in case["spans"] if s["kind"] != "http"]
-    if not 5 <= len(suspects) <= 9:
-        problems.append(f"{len(suspects)} suspects, needs 5 to 9")
+    if not 5 <= len(suspects) <= 10:
+        problems.append(f"{len(suspects)} suspects, needs 5 to 10")
     if [s["name"] for s in suspects if s["status"] != "ok"]:
         problems.append("a suspect that is not ok")
     for key in ("title", "question", "answer_given", "answer_correct", "trace_id", "model", "sdk"):

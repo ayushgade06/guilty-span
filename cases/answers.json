@@ -54,6 +54,22 @@
    }
   ]
  },
+ "4": {
+  "guilty": "81683961d55db05c",
+  "planted": false,
+  "replay_passes": 5,
+  "replay_runs": 5,
+  "control_passes": 0,
+  "steps_tried": [
+   {
+    "index": 10,
+    "step": "assistant",
+    "passes": 5,
+    "control_passes": 0,
+    "runs": 5
+   }
+  ]
+ },
  "5": {
   "guilty": "missing",
   "planted": true,

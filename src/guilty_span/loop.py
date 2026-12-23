@@ -132,6 +132,7 @@ def run_agent(
     conversation_id: str,
     max_calls: int = 12,
     stop_tool: str | None = None,
+    insist: str | None = None,
     before: Callable[[Run], None] | None = None,
     grade: Callable[[Run], dict] | None = None,
 ) -> Run:
@@ -139,6 +140,7 @@ def run_agent(
 
     The list may start anywhere, including after an assistant turn whose tools have not run.
     That is all replay needs: keep a prefix, swap one message, continue.
+    With `insist`, a reply in plain text does not end the run: that message is sent back instead.
     """
     model = os.environ["LLM_MODEL"]
     run = Run(agent, model, seed, messages, conversation_id=conversation_id)
@@ -163,7 +165,7 @@ def run_agent(
             try:
                 if before:
                     before(run)
-                _loop(run, llm, tools, schemas, max_calls, stop_tool)
+                _loop(run, llm, tools, schemas, max_calls, stop_tool, insist)
             except openai.RateLimitError as limited:
                 run.outcome, run.error = "rate_limited", str(limited)
             except openai.OpenAIError as failed:  # no invented fallback: the run fails
@@ -181,7 +183,7 @@ def run_agent(
     return run
 
 
-def _loop(run: Run, llm: openai.OpenAI, tools: dict[str, Tool], schemas: list, max_calls: int, stop_tool) -> None:
+def _loop(run: Run, llm: openai.OpenAI, tools: dict[str, Tool], schemas: list, max_calls: int, stop_tool, insist) -> None:
     messages = run.messages
     while True:
         for call in _pending(messages):
@@ -196,7 +198,9 @@ def _loop(run: Run, llm: openai.OpenAI, tools: dict[str, Tool], schemas: list, m
         last = messages[-1]
         if last["role"] == "assistant":
             run.answer = last["content"] or ""
-            return
+            if not insist:
+                return
+            messages.append({"role": "user", "content": insist})
         if run.model_calls >= max_calls:
             run.outcome = "step_limit"
             return

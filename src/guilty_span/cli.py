@@ -168,13 +168,16 @@ def subject(run: dict) -> dict:
     if run["agent"] == "FestDesk":
         question = festdesk.QUESTIONS[run["question"]]
         return {"question": question.text, "answer_given": run["answer"], "answer_correct": question.correct}
-    looked_at, guilty = read_json(CASES / f"case_{run['case']}.json"), guilty_label(run["case"])
+    looked_at, guilty = read_json(CASES / f"case_{run['case']}.json"), read_json(ANSWERS)[str(run["case"])]["guilty"]
+    # Named, not numbered: this line-up has its own suspect 7.
+    name = next((s["name"].removeprefix("execute_tool ") for s in looked_at["spans"] if s["id"] == guilty), None)
+    accused = inspector.accused(run["answer"])
     return {
-        "setting": "The Inspector is an agent that reads another agent's trace and names the step that caused a wrong answer.",
-        "question": f"FestDesk was asked: {looked_at['question']} It answered: {looked_at['answer_given']} "
-        f"The right answer is: {looked_at['answer_correct']}. Which span caused the mistake?",
-        "answer_given": "It accused {accused}: {reason}".format(**json.loads(run["answer"])),
-        "answer_correct": "The step was never recorded: missing" if guilty == "missing" else f"Span {guilty}",
+        "setting": "The Inspector is an agent that reads another agent's trace. It must name the guilty span by calling its accuse tool.",
+        "question": f"FestDesk was asked \"{looked_at['question']}\" and answered \"{looked_at['answer_given']}\" "
+        "Which span caused the mistake?",
+        "answer_given": f"It accused span {accused}" if accused else "Nobody was accused",
+        "answer_correct": f"Accuse FestDesk's {name} step" if name else "Say the step was never recorded",
     }
 
 
@@ -331,8 +334,9 @@ def build(numbers: list[int]) -> dict:
         guilty = next((s for s in case["spans"] if s["id"] == answer["guilty"]), None)
         if not guilty and answer["guilty"] != "missing":
             raise SystemExit(f"case {number}: the guilty span is not in the case")
-        # The quoted evidence must really be in the recorded trace.
-        if not any(note["quote"] in s[side] for s in case["spans"] for side in ("input", "output")):
+        # The quoted evidence must really be in the recorded trace, as it is or inside JSON text.
+        quotes = (note["quote"], json.dumps(note["quote"], ensure_ascii=False)[1:-1])
+        if not any(q in s[side] for q in quotes for s in case["spans"] for side in ("input", "output")):
             raise SystemExit(f"case {number}: the quoted evidence is not in the trace")
         n = answer["replay_runs"]
         proof = (
@@ -347,8 +351,7 @@ def build(numbers: list[int]) -> dict:
             said = ""
             if wrong:
                 name, times = wrong[0]
-                whom = {None: "gave no accusation", "missing": 'said "missing"'}.get(name, f"accused {spoken(name)}")
-                said = f"When version {version} was wrong it most often {whom} ({times} of {len(runs)} runs)."
+                said = f"When version {version} was wrong it most often {spoken(name)} ({times} of {len(runs)} runs)."
             inspector_record.append(
                 {"version": version, "correct": sum(r["correct"] for r in runs), "runs": len(runs), "note": said}
             )
@@ -372,8 +375,12 @@ def build(numbers: list[int]) -> dict:
     return data
 
 
-def spoken(name: str) -> str:
-    return f"marker {name}" if name.startswith("H") else f"suspect {name[1:]}"
+def spoken(accused: str | None) -> str:
+    if accused is None:
+        return "ended without accusing anyone"
+    if accused == "missing":
+        return "said the step was missing"
+    return f"accused marker {accused}" if accused.startswith("H") else f"accused suspect {accused[1:]}"
 
 
 def main() -> None:

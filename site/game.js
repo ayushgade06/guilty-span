@@ -141,6 +141,7 @@ function drawWall() {
       places.push(el("li", { class: "place empty", id: `place-${span.label}` }, marker(span)));
     }
   }
+  $("lineup").style.setProperty("--count", places.length);
   $("lineup").replaceChildren(...places);
   $("scroller").scrollLeft = 0;
 }
@@ -273,7 +274,7 @@ function evidence(span, side) {
   if (raw || data === undefined || data === null || typeof data !== "object") {
     return el("pre", {}, raw && data ? JSON.stringify(data, null, 2) : text);
   }
-  if (span.kind === "tool") return pairs(data);
+  if (span.kind === "tool") return show(data);
   const turns = Array.isArray(data) ? data : [data];
   if (side === "output" || turns.length < 2) return turns.map((t) => turn(t));
   // A model call receives the whole conversation. Show what is new, fold away the rest.
@@ -293,7 +294,7 @@ function turn(message) {
   const calls = [message.tool_calls || []].flat(); // the SDK records a single call without its list
   return el("div", { class: "turn" },
     el("b", {}, calls.length && !said ? "The model asked for" : WHO[message.role] || message.role || "Text"),
-    said && el("p", {}, said),
+    said && el(message.role === "tool" ? "div" : "p", {}, message.role === "tool" ? show(said) : said),
     calls.map((c) => {
       const f = c.function || c;
       const args = parse(f.arguments);
@@ -302,14 +303,20 @@ function turn(message) {
 }
 
 function pairs(data) {
-  const rows = Array.isArray(data) ? data.map((v, i) => [String(i + 1), v]) : Object.entries(data);
+  const rows = Object.entries(data);
   if (!rows.length) return el("p", {}, "No arguments.");
-  return el("dl", { class: "pairs" }, rows.flatMap(([key, value]) => [
-    el("dt", {}, key.replaceAll("_", " ")),
-    el("dd", {}, value !== null && typeof value === "object"
-      ? (Array.isArray(value) && value.every((v) => typeof v !== "object") ? value.join(", ") : JSON.stringify(value))
-      : String(value)),
-  ]));
+  return el("dl", { class: "pairs" }, rows.flatMap(([key, value]) => [el("dt", {}, key.replaceAll("_", " ")), el("dd", {}, show(value))]));
+}
+
+/** Plain text, or whatever JSON the text holds. The Inspector's tools return traces, which are JSON inside JSON. */
+function show(value) {
+  const data = typeof value === "string" ? parse(value) : value;
+  if (data === null || typeof data !== "object") return String(value);
+  const items = [data].flat();
+  if (items.length && items.every((item) => item?.role)) return items.map((item) => turn(item));
+  if (!Array.isArray(data)) return pairs(data);
+  if (items.every((item) => typeof item !== "object")) return items.join(", ") || "none";
+  return items.map((item) => el("p", { class: "row" }, Object.values(item).join(", ")));
 }
 
 // --- accusing ----------------------------------------------------------------------
@@ -435,7 +442,12 @@ document.addEventListener("keydown", (event) => {
     if (next) { event.preventDefault(); next.focus(); next.scrollIntoView({ inline: "center", block: "nearest" }); }
   }
 });
-small.addEventListener("change", () => current && openCase(current.id, false));
+small.addEventListener("change", () => { // a rotated phone: redraw the wall, keep the place in the case
+  if (!current) return;
+  drawWall();
+  if (verdicts[current.id]) showVerdict(false);
+  else if (picked) question(picked);
+});
 addEventListener("hashchange", () => { const id = Number(location.hash.slice(6)); if (id && id !== current?.id) openCase(id); });
 
 $("legend-shapes").append(...Object.entries(KINDS).map(([kind, { label: text, about }]) => {

@@ -26,6 +26,15 @@
     "planted": "These faults were planted: the search preferred old editions, the first read was refused, and the second was slowed by six seconds.",
     "screenshot_alt": "Sentry's view of this trace, with the find_document span open and the 2026 edition in its result"
   },
+  "4": {
+    "explanation": "The Inspector solved it. Suspect 10 names span S7, for the right reason, and writes out the call to its accuse tool. But it wrote that as text. No accuse step follows, so the run ended with nobody accused.",
+    "quote_from": "Suspect 10 wrote this, and called nothing",
+    "quote": "accuse(\"S7\", \"The time conversion from Pune to London was incorrect; it returned 13:00 instead of the correct 12:30.\")",
+    "lesson": "Saying is not doing. If an agent must act, check the trace for the action, not the reply for a promise.",
+    "correction": "We turned the sentence into a real call to the accuse tool. It is the last step, so that is the whole repair.",
+    "planted": "Nobody planted this one. It is a real, unedited run of our own Inspector, version 1.",
+    "screenshot_alt": "Sentry's view of this trace, with the last model call open. Its output names S7 in plain text, and no accuse step follows"
+  },
   "5": {
     "explanation": "The roster was looked up for shift 1, the morning. No suspect chose that number. Marker H1 shows a question going out to the model, but no model step was recorded for it, and the suspects that follow all name a caller that is not in the trace. That lost call was writing the plan. Our code stopped listening at the first closing bracket, missed the shift, and filled in a default.",
     "quote_from": "Suspect 2 was told to look up this shift",
