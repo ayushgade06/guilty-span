@@ -10,15 +10,15 @@ The game, the five proofs and the Inspector are built. Results so far:
 | Right verdicts | Version 1 | Version 2 | Version 3 |
 |---|---|---|---|
 | 1. The Half-Hour | 2/10 | 0/1 | 1/1 |
-| 2. The Tax Question | 1/10 | 0/1 | 0/0 |
+| 2. The Tax Question | 1/10 | 0/1 | 1/1 |
 | 3. The Perfect Alibi | 0/10 | 0/1 | 0/1 |
 | 4. The Unheard Verdict | 0/10 | 0/1 | 0/1 |
 | 5. The Empty Place | 0/10 | 0/1 | 0/1 |
-| **All cases** | **3/50** | **0/5** | **1/4** |
-| Named anybody at all | 6/50 | 1/5 | 4/4 |
-| Median model calls | 6 | 12 | 9.5 |
-| Median tokens in | 7,754 | 31,128 | 25,402 |
-| Median time | 21 s | 56 s | 56 s |
+| **All cases** | **3/50** | **0/5** | **2/5** |
+| Named anybody at all | 6/50 | 1/5 | 5/5 |
+| Median model calls | 6 | 12 | 9 |
+| Median tokens in | 7,754 | 31,128 | 24,901 |
+| Median time | 21 s | 56 s | 60 s |
 <!-- /results -->
 
 ## Cases and their proof
@@ -80,6 +80,7 @@ step is the last one, so correcting it is the whole repair.
 
 ## Findings
 
+- Sentry keeps the type of an attribute. Search a boolean as `tags[verdict.correct,boolean]:false`; the plain form finds nothing.
 - Case 5: the lost model span also stays active, so every later span names it as parent, and that parent is not in the trace.
 - `sentry api` caches replies, so polling for a new trace repeats the first empty answer. `SENTRY_NO_CACHE=1` fixes it.
 - Ollama's server keeps old prompts in memory, up to 8 GB. `runs/rounds.sh` unloads the model between rounds.

@@ -44,15 +44,15 @@ The Inspector is a 4B model. Each version changes what the last one's traces sho
 | Right verdicts | Version 1 | Version 2 | Version 3 |
 |---|---|---|---|
 | 1. The Half-Hour | 2/10 | 0/1 | 1/1 |
-| 2. The Tax Question | 1/10 | 0/1 | 0/0 |
+| 2. The Tax Question | 1/10 | 0/1 | 1/1 |
 | 3. The Perfect Alibi | 0/10 | 0/1 | 0/1 |
 | 4. The Unheard Verdict | 0/10 | 0/1 | 0/1 |
 | 5. The Empty Place | 0/10 | 0/1 | 0/1 |
-| **All cases** | **3/50** | **0/5** | **1/4** |
-| Named anybody at all | 6/50 | 1/5 | 4/4 |
-| Median model calls | 6 | 12 | 9.5 |
-| Median tokens in | 7,754 | 31,128 | 25,402 |
-| Median time | 21 s | 56 s | 56 s |
+| **All cases** | **3/50** | **0/5** | **2/5** |
+| Named anybody at all | 6/50 | 1/5 | 5/5 |
+| Median model calls | 6 | 12 | 9 |
+| Median tokens in | 7,754 | 31,128 | 24,901 |
+| Median time | 21 s | 56 s | 60 s |
 <!-- /results -->
 
 [`PROGRESS.md`](PROGRESS.md) has the trace IDs, the replay counts and what each trace led us to change.
@@ -81,7 +81,7 @@ flowchart LR
 
 - The agent span and tool spans are created by hand. Model spans come only from the SDK's OpenAI integration, because adding manual ones counts tokens twice.
 - `gen_ai.conversation.id` is set on every run, so runs appear in Sentry's Conversations.
-- When an Inspector run ends it is graded, and `verdict.case`, `verdict.accused`, `verdict.correct` and `verdict.steps` go on its root span. In Sentry, `verdict.correct:false` lists every failed investigation.
+- When an Inspector run ends it is graded, and `verdict.case`, `verdict.accused`, `verdict.correct` and `verdict.steps` go on its root span. In Sentry, `tags[verdict.correct,boolean]:false` lists every failed investigation. The type matters: plain `verdict.correct:false` finds nothing.
 
 ### The case with nobody in it
 

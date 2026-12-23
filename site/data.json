@@ -350,6 +350,12 @@
      "correct": 0,
      "runs": 1,
      "note": "When version 2 was wrong it most often ended without accusing anyone (1 of 1 runs)."
+    },
+    {
+     "version": "3",
+     "correct": 1,
+     "runs": 1,
+     "note": ""
     }
    ],
    "screenshot": {
