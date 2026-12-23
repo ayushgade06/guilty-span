@@ -10,6 +10,10 @@ Built for the DEV Sentry Agent Tracing Challenge, December 2026.
 
 When an agent gives a wrong answer, usually nothing crashes. Every step reports `ok`, because `ok` only means "returned without an exception". Finding the step that caused the mistake means reading what went into each one and what came out. Few people have practised that. This is practice.
 
+## Play
+
+**[ayushgade06.github.io/guilty-span](https://ayushgade06.github.io/guilty-span/)**. Five cases, about ten minutes, on a phone or a computer. There is no sign-in.
+
 ## What is real
 
 | | |
@@ -19,6 +23,20 @@ When an agent gives a wrong answer, usually nothing crashes. Every step reports 
 | The Inspector's record | Every run is a line in [`results/runs.jsonl`](results/runs.jsonl), including the bad ones |
 | The fest, people and prices | Invented |
 | The faults | Some are planted in our own code. The verdict screen says which |
+
+| Case | Guilty step | Planted? |
+|---|---|---|
+| 1. The Half-Hour | A tool | Yes |
+| 2. The Tax Question | A model call | No. The model did this by itself in 10 of 10 runs |
+| 3. The Perfect Alibi | A tool, with two noisier suspects standing near it | Yes |
+| 4. The Unheard Verdict | A model call | No. An unedited run of our own Inspector |
+| 5. The Empty Place | A step Sentry never received | The early stop is. The missing span is the SDK's behaviour |
+
+## Results
+
+RESULTS_BLOCK
+
+[`PROGRESS.md`](PROGRESS.md) has the trace IDs, the replay counts and what each trace led us to change.
 
 ## How it works
 
@@ -69,10 +87,12 @@ ollama create qwen3-4b-instruct-8k -f models/Modelfile
 uv run guilty-span run --case 1                   # one traced run with Case 1's fault
 uv run guilty-span export --case 1 --trace-id ID  # read it back from Sentry
 uv run guilty-span replay --case 1                # prove which step is guilty
-uv run guilty-span trials --version 1 --cases 1 2 3 5
+uv run guilty-span trials --version 1 --cases 1 2 3 4 5
 uv run guilty-span table                          # results by case and version
 uv run guilty-span build                          # write site/data.json
 ```
+
+Case 4 is made from an Inspector run: `guilty-span export --case 4 --trace-id ID --title "The Unheard Verdict"`.
 
 `export` and `replay` read the full transcript that `run` saves in `runs/`, so they only work on the machine that made the run.
 

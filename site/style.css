@@ -193,8 +193,10 @@ footer p + p { margin-top: 8px; }
 @media (max-width: 700px) {
   :root { --beam: 66px; --wall-height: 350px; --floor-height: 70px; }
   .premise { flex-basis: 100%; order: 3; }
-  .top h1 { flex: 1; }
-  #cases button { width: 38px; }
+  .top { gap: 6px 10px; }
+  .top h1 { flex: 1; font-size: 1.5rem; white-space: nowrap; }
+  #cases { gap: 5px; }
+  #cases button { width: 36px; }
   .brief { padding-top: 14px; }
   .brief dl { grid-template-columns: 1fr; gap: 6px; }
   .brief dt { font-size: .875rem; }
