@@ -64,6 +64,11 @@ step is the last one, so correcting it is the whole repair.
   schema. v3 uses one for the reply after a plain-text ending, and the harness then runs the real `accuse` tool with it.
 - Rules set after v2's first round and before any v3 score was seen: ten runs per case for every version, no version 4, every run counted.
 
+- One v3 run on Case 1 (seed 1001) was stopped halfway because the laptop's battery was at 7%. It gave no verdict, is not in the log,
+  and is repeated with the same seed.
+- Times: the last v1 runs and the first v2 and v3 runs were on battery, where the GPU runs at about a quarter of its speed. Compare tokens
+  and model calls, not seconds.
+
 ## Decisions that differ from the plan
 
 - Model: `qwen3:4b-instruct-2507-q4_K_M` with an 8,192-token window (`models/Modelfile`). The stock tag has 4,096 and cuts input silently.
